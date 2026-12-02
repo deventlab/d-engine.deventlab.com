@@ -5,7 +5,7 @@
 ---
 
 <div class="fig" data-promise-fig>
-  <svg viewBox="0 0 1000 480" role="img" aria-labelledby="pd-t pd-d">
+  <svg class="wide" viewBox="0 0 1000 480" role="img" aria-labelledby="pd-t pd-d">
     <title id="pd-t">One write, before and after “success”</title>
     <desc id="pd-d">
       Your app writes “transfer $100”. The leader and one follower save it to disk. Only then does
@@ -116,6 +116,104 @@
       <text class="cap" x="800" y="460" text-anchor="middle">Node 3 catches up.</text>
     </g>
   </svg>
+  <svg class="tall" viewBox="0 0 360 662" role="img" aria-labelledby="pd2-t pd-d">
+    <title id="pd2-t">One write, before and after “success”</title>
+    <defs>
+      <marker id="pd2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="var(--dl-primary)"></path>
+      </marker>
+      <marker id="pd2-ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="var(--dl-muted)"></path>
+      </marker>
+      <pattern id="pd2-hu" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="10" height="10" fill="var(--dl-unknown)" fill-opacity=".05"></rect>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="var(--dl-unknown)" stroke-opacity=".14" stroke-width="3"></line>
+      </pattern>
+      <pattern id="pd2-hr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="var(--dl-accent)" fill-opacity=".08"></rect>
+        <line x1="0" y1="0" x2="0" y2="8" stroke="var(--dl-accent)" stroke-opacity=".35" stroke-width="2"></line>
+      </pattern>
+    </defs>
+
+    <!-- Time runs downward; the success line splits it -->
+    <rect x="40" y="50" width="316" height="232" fill="url(#pd2-hu)"></rect>
+    <rect x="40" y="282" width="316" height="370" fill="var(--dl-ok)" fill-opacity=".07"></rect>
+
+    <!-- Columns -->
+    <text class="lane" x="80" y="22" text-anchor="middle">Your app</text>
+    <text class="lane" x="160" y="22" text-anchor="middle">Node 1</text>
+    <text class="small" x="160" y="38" text-anchor="middle">leader</text>
+    <text class="lane" x="240" y="22" text-anchor="middle">Node 2</text>
+    <text class="lane" x="320" y="22" text-anchor="middle">Node 3</text>
+    <line class="rail" x1="80" y1="50" x2="80" y2="652"></line>
+    <line class="rail" x1="160" y1="50" x2="160" y2="652"></line>
+    <line class="rail" x1="240" y1="50" x2="240" y2="652"></line>
+    <line class="rail" x1="320" y1="50" x2="320" y2="652"></line>
+
+    <rect x="44" y="56" width="232" height="26" rx="6" fill="var(--dl-unknown)"></rect>
+    <text class="zone-s" x="160" y="74" text-anchor="middle">Crash here → outcome unknown</text>
+    <rect x="44" y="292" width="254" height="26" rx="6" fill="var(--dl-ok)"></rect>
+    <text class="zone-s" x="171" y="310" text-anchor="middle">Crash here → the write survives</text>
+
+    <g class="s s1">
+      <rect class="req" x="42" y="98" width="76" height="26" rx="6"></rect>
+      <text class="req-t" x="80" y="116" text-anchor="middle">write $100</text>
+      <path class="arr" d="M104 125 L146 146" marker-end="url(#pd2-ah)"></path>
+      <circle class="num" cx="20" cy="111" r="11"></circle>
+      <text class="num-t" x="20" y="115" text-anchor="middle">1</text>
+    </g>
+
+    <g class="s s2">
+      <rect class="chip" x="125" y="148" width="70" height="26" rx="6"></rect>
+      <text class="chip-t" x="160" y="166" text-anchor="middle">#42 $100</text>
+      <path class="arr" d="M182 175 L228 203" marker-end="url(#pd2-ah)"></path>
+      <path class="arr pend" d="M194 170 L304 203" marker-end="url(#pd2-ahm)"></path>
+      <rect class="chip" x="205" y="205" width="70" height="26" rx="6"></rect>
+      <text class="chip-t" x="240" y="223" text-anchor="middle">#42 $100</text>
+      <rect class="ghost" x="285" y="205" width="70" height="26" rx="6"></rect>
+      <text class="ghost-t" x="320" y="223" text-anchor="middle">not yet</text>
+      <circle class="num" cx="20" cy="190" r="11"></circle>
+      <text class="num-t" x="20" y="194" text-anchor="middle">2</text>
+    </g>
+
+    <g class="s s3">
+      <line class="ack" x1="40" y1="282" x2="356" y2="282"></line>
+      <rect x="46" y="330" width="90" height="26" rx="6" fill="var(--dl-ok)"></rect>
+      <text class="ok-t" x="91" y="348" text-anchor="middle">✓ success</text>
+      <circle class="num" cx="20" cy="282" r="11"></circle>
+      <text class="num-t" x="20" y="286" text-anchor="middle">3</text>
+    </g>
+
+    <g class="s s4">
+      <text class="cut" x="200" y="398" text-anchor="middle">⚡ power cut</text>
+      <rect x="120" y="406" width="160" height="34" rx="6" fill="url(#pd2-hr)" stroke="var(--dl-accent)" stroke-width="1.5"></rect>
+      <line class="down" x1="160" y1="440" x2="160" y2="494"></line>
+      <line class="down" x1="240" y1="440" x2="240" y2="494"></line>
+      <circle class="num" cx="20" cy="423" r="11"></circle>
+      <text class="num-t" x="20" y="427" text-anchor="middle">4</text>
+    </g>
+
+    <g class="s s5">
+      <rect class="chip" x="125" y="500" width="70" height="26" rx="6"></rect>
+      <text class="chip-t" x="160" y="518" text-anchor="middle">#42 $100</text>
+      <rect class="chip" x="205" y="500" width="70" height="26" rx="6"></rect>
+      <text class="chip-t" x="240" y="518" text-anchor="middle">#42 $100</text>
+      <path class="arr" d="M262 527 L308 553" marker-end="url(#pd2-ah)"></path>
+      <rect class="chip" x="285" y="556" width="70" height="26" rx="6"></rect>
+      <text class="chip-t" x="320" y="574" text-anchor="middle">#42 $100</text>
+      <rect class="verdict" x="44" y="606" width="310" height="30" rx="6"></rect>
+      <text class="verdict-t" x="199" y="626" text-anchor="middle">✓ $100 still at #42, on all 3 nodes</text>
+      <circle class="num" cx="20" cy="541" r="11"></circle>
+      <text class="num-t" x="20" y="545" text-anchor="middle">5</text>
+    </g>
+  </svg>
+  <ol class="steps">
+    <li>Your app sends a write.</li>
+    <li>The leader and Node 2 save it to disk.</li>
+    <li><b>2 of 3 on disk. Only now: success.</b></li>
+    <li>Power is cut on both nodes that have it.</li>
+    <li>They reboot from disk. Node 3 catches up.</li>
+  </ol>
   <button class="replay" type="button" hidden aria-label="Replay the animation">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 12a9 9 0 1 0 3-6.7"></path>
@@ -138,8 +236,43 @@
   .fig > svg {
     display: block;
     width: 100%;
-    min-width: 760px;
     height: auto;
+  }
+  .fig > svg.wide {
+    min-width: 760px;
+  }
+  .fig > svg.tall,
+  .steps {
+    display: none;
+  }
+  /* Phones: swap to the vertical drawing so nothing needs sideways scrolling. */
+  @media (max-width: 700px) {
+    .fig {
+      overflow-x: visible;
+      padding: 12px 8px 8px;
+    }
+    .fig > svg.wide {
+      display: none;
+    }
+    .fig > svg.tall {
+      display: block;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .steps {
+      display: block;
+      margin: 12px 0 0;
+      padding-left: 28px;
+      color: var(--dl-muted);
+      font-size: 0.95rem;
+    }
+    .steps li::marker {
+      color: var(--dl-primary);
+      font-weight: 700;
+    }
+    .steps b {
+      color: var(--dl-ink);
+    }
   }
   text {
     font-family: var(--dl-font);
@@ -147,6 +280,11 @@
   }
   .zone {
     font-size: 17px;
+    font-weight: 700;
+    fill: #fff;
+  }
+  .zone-s {
+    font-size: 13px;
     font-weight: 700;
     fill: #fff;
   }
