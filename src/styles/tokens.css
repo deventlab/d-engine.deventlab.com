@@ -6,6 +6,8 @@
   --dl-white: #ffffff;
   --dl-muted: #5b6475;
   --dl-border: #dde1e8;
+  --dl-ok: #2e7d5b;
+  --dl-unknown: #8a6d1f;
   --dl-font: "Space Grotesk Variable", system-ui, -apple-system, sans-serif;
   --dl-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }

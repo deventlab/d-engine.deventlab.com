@@ -1,0 +1,348 @@
+---
+// One write through a 3-node cluster, split by the moment d-engine replies "success".
+// Without JS (or with reduced motion) the final picture shows; with JS the steps
+// play once when the figure scrolls into view.
+---
+
+<div class="fig" data-promise-fig>
+  <svg viewBox="0 0 1000 480" role="img" aria-labelledby="pd-t pd-d">
+    <title id="pd-t">One write, before and after “success”</title>
+    <desc id="pd-d">
+      Your app writes “transfer $100”. The leader and one follower save it to disk. Only then does
+      d-engine reply success. Power is then cut on both nodes that hold the write. They reboot from
+      disk, the write is still there at the same log position, and the third node catches up. A
+      crash before success leaves the outcome unknown.
+    </desc>
+    <defs>
+      <marker id="pd-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="var(--dl-primary)"></path>
+      </marker>
+      <marker id="pd-ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="var(--dl-muted)"></path>
+      </marker>
+      <pattern id="pd-hu" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="10" height="10" fill="var(--dl-unknown)" fill-opacity=".05"></rect>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="var(--dl-unknown)" stroke-opacity=".14" stroke-width="3"></line>
+      </pattern>
+      <pattern id="pd-hr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="var(--dl-accent)" fill-opacity=".08"></rect>
+        <line x1="0" y1="0" x2="0" y2="8" stroke="var(--dl-accent)" stroke-opacity=".35" stroke-width="2"></line>
+      </pattern>
+    </defs>
+
+    <!-- The two halves of time, split by the success line -->
+    <rect x="120" y="40" width="310" height="330" fill="url(#pd-hu)"></rect>
+    <rect x="430" y="40" width="560" height="330" fill="var(--dl-ok)" fill-opacity=".07"></rect>
+    <rect x="124" y="2" width="300" height="34" rx="8" fill="var(--dl-unknown)"></rect>
+    <text class="zone" x="274" y="25" text-anchor="middle">Crash here → outcome unknown</text>
+    <rect x="436" y="2" width="322" height="34" rx="8" fill="var(--dl-ok)"></rect>
+    <text class="zone" x="597" y="25" text-anchor="middle">Crash here → the write survives</text>
+
+    <!-- Lanes -->
+    <text class="lane" x="12" y="76">Your app</text>
+    <text class="lane" x="12" y="170">Node 1</text>
+    <text class="small" x="12" y="187">leader</text>
+    <text class="lane" x="12" y="256">Node 2</text>
+    <text class="lane" x="12" y="336">Node 3</text>
+    <line class="rail" x1="120" y1="71" x2="990" y2="71"></line>
+    <line class="rail" x1="120" y1="171" x2="990" y2="171"></line>
+    <line class="rail" x1="120" y1="251" x2="990" y2="251"></line>
+    <line class="rail" x1="120" y1="331" x2="990" y2="331"></line>
+
+    <!-- 1. App sends the write -->
+    <g class="s s1">
+      <rect class="req" x="132" y="56" width="148" height="30" rx="8"></rect>
+      <text class="req-t" x="206" y="76" text-anchor="middle">transfer $100</text>
+      <path class="arr" d="M180 87 L214 155" marker-end="url(#pd-ah)"></path>
+      <circle class="num" cx="150" cy="412" r="11"></circle>
+      <text class="num-t" x="150" y="416" text-anchor="middle">1</text>
+      <text class="cap" x="150" y="442" text-anchor="middle">App sends</text>
+      <text class="cap" x="150" y="460" text-anchor="middle">a write</text>
+    </g>
+
+    <!-- 2. Leader and one follower save it to disk -->
+    <g class="s s2">
+      <rect class="chip" x="180" y="158" width="86" height="26" rx="6"></rect>
+      <text class="chip-t" x="223" y="176" text-anchor="middle">#42 $100</text>
+      <path class="arr" d="M266 180 L298 236" marker-end="url(#pd-ah)"></path>
+      <path class="arr pend" d="M260 186 L298 316" marker-end="url(#pd-ahm)"></path>
+      <rect class="chip" x="300" y="238" width="86" height="26" rx="6"></rect>
+      <text class="chip-t" x="343" y="256" text-anchor="middle">#42 $100</text>
+      <rect class="ghost" x="300" y="318" width="86" height="26" rx="6"></rect>
+      <text class="ghost-t" x="343" y="336" text-anchor="middle">not yet</text>
+      <circle class="num" cx="290" cy="412" r="11"></circle>
+      <text class="num-t" x="290" y="416" text-anchor="middle">2</text>
+      <text class="cap" x="290" y="442" text-anchor="middle">Leader + Node 2</text>
+      <text class="cap" x="290" y="460" text-anchor="middle">save it to disk</text>
+    </g>
+
+    <!-- 3. The success line -->
+    <g class="s s3">
+      <line class="ack" x1="430" y1="40" x2="430" y2="400"></line>
+      <rect x="440" y="56" width="112" height="30" rx="8" fill="var(--dl-ok)"></rect>
+      <text class="ok-t" x="496" y="76" text-anchor="middle">✓ success</text>
+      <circle class="num" cx="430" cy="412" r="11"></circle>
+      <text class="num-t" x="430" y="416" text-anchor="middle">3</text>
+      <text class="cap strong" x="430" y="442" text-anchor="middle">2 of 3 on disk.</text>
+      <text class="cap strong" x="430" y="460" text-anchor="middle">Only now: success</text>
+    </g>
+
+    <!-- 4. Power cut on both nodes that hold the write -->
+    <g class="s s4">
+      <rect x="566" y="148" width="48" height="126" rx="6" fill="url(#pd-hr)" stroke="var(--dl-accent)" stroke-width="1.5"></rect>
+      <text class="cut" x="590" y="140" text-anchor="middle">⚡ power cut</text>
+      <line class="down" x1="614" y1="171" x2="690" y2="171"></line>
+      <line class="down" x1="614" y1="251" x2="690" y2="251"></line>
+      <circle class="num" cx="590" cy="412" r="11"></circle>
+      <text class="num-t" x="590" y="416" text-anchor="middle">4</text>
+      <text class="cap" x="590" y="442" text-anchor="middle">Power cut on both</text>
+      <text class="cap" x="590" y="460" text-anchor="middle">nodes that have it</text>
+    </g>
+
+    <!-- 5. Reboot from disk; the third node catches up -->
+    <g class="s s5">
+      <rect class="chip" x="700" y="158" width="86" height="26" rx="6"></rect>
+      <text class="chip-t" x="743" y="176" text-anchor="middle">#42 $100</text>
+      <rect class="chip" x="700" y="238" width="86" height="26" rx="6"></rect>
+      <text class="chip-t" x="743" y="256" text-anchor="middle">#42 $100</text>
+      <path class="arr" d="M786 180 L838 316" marker-end="url(#pd-ah)"></path>
+      <rect class="chip" x="840" y="318" width="86" height="26" rx="6"></rect>
+      <text class="chip-t" x="883" y="336" text-anchor="middle">#42 $100</text>
+      <rect class="verdict" x="700" y="56" width="280" height="30" rx="8"></rect>
+      <text class="verdict-t" x="840" y="76" text-anchor="middle">✓ $100 still at #42, on all 3 nodes</text>
+      <circle class="num" cx="800" cy="412" r="11"></circle>
+      <text class="num-t" x="800" y="416" text-anchor="middle">5</text>
+      <text class="cap" x="800" y="442" text-anchor="middle">Reboot from disk.</text>
+      <text class="cap" x="800" y="460" text-anchor="middle">Node 3 catches up.</text>
+    </g>
+  </svg>
+  <button class="replay" type="button" hidden aria-label="Replay the animation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+      <path d="M3 4v5h5"></path>
+    </svg>
+    Replay
+  </button>
+  <slot />
+</div>
+
+<style>
+  .fig {
+    position: relative;
+    background: var(--dl-white);
+    border: 1px solid var(--dl-border);
+    border-radius: 14px;
+    padding: 16px 16px 8px;
+    overflow-x: auto;
+  }
+  .fig > svg {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+  }
+  text {
+    font-family: var(--dl-font);
+    fill: var(--dl-ink);
+  }
+  .zone {
+    font-size: 17px;
+    font-weight: 700;
+    fill: #fff;
+  }
+  .lane {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .small {
+    font-size: 12px;
+    fill: var(--dl-muted);
+  }
+  .rail {
+    stroke: var(--dl-border);
+    stroke-width: 2;
+  }
+  .cap {
+    font-size: 14px;
+    fill: var(--dl-muted);
+  }
+  .cap.strong {
+    fill: var(--dl-ink);
+    font-weight: 600;
+  }
+  .num {
+    fill: var(--dl-primary);
+  }
+  .num-t {
+    fill: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .req {
+    fill: #fff;
+    stroke: var(--dl-primary);
+    stroke-width: 1.5;
+  }
+  .req-t,
+  .chip-t,
+  .ghost-t {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .chip {
+    fill: var(--dl-primary);
+  }
+  .chip-t {
+    fill: #fff;
+  }
+  .ghost {
+    fill: none;
+    stroke: var(--dl-muted);
+    stroke-dasharray: 4 3;
+  }
+  .ghost-t {
+    fill: var(--dl-muted);
+    font-weight: 400;
+  }
+  .arr {
+    fill: none;
+    stroke: var(--dl-primary);
+    stroke-width: 1.6;
+  }
+  .arr.pend {
+    stroke: var(--dl-muted);
+    stroke-dasharray: 4 4;
+  }
+  .ack {
+    stroke: var(--dl-primary);
+    stroke-width: 3;
+  }
+  .ok-t {
+    fill: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .cut {
+    fill: var(--dl-accent);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .down {
+    stroke: var(--dl-accent);
+    stroke-width: 2;
+    stroke-dasharray: 3 5;
+  }
+  .verdict {
+    fill: #fff;
+    stroke: var(--dl-ok);
+    stroke-width: 2;
+  }
+  .verdict-t {
+    fill: var(--dl-ok);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .replay {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--dl-primary);
+    background: var(--dl-white);
+    border: 1.5px solid var(--dl-primary);
+    border-radius: 999px;
+    padding: 6px 14px 6px 10px;
+    cursor: pointer;
+  }
+  .replay:hover {
+    background: var(--dl-primary);
+    color: #fff;
+  }
+  .replay:focus-visible {
+    outline: 2px solid var(--dl-accent);
+    outline-offset: 2px;
+  }
+  .replay svg {
+    width: 16px;
+    height: 16px;
+  }
+  /* On narrow screens the figure scrolls sideways; keep the button out of the drawing. */
+  @media (max-width: 820px) {
+    .replay {
+      position: static;
+      margin: 8px 0 4px;
+    }
+  }
+
+  /* Armed by JS: steps stay hidden until the figure scrolls into view, then play once. */
+  .armed .s {
+    opacity: 0;
+  }
+  .play .s {
+    animation: pd-in 0.5s ease-out forwards;
+  }
+  .play .s1 {
+    animation-delay: 0.3s;
+  }
+  .play .s2 {
+    animation-delay: 1.5s;
+  }
+  .play .s3 {
+    animation-delay: 2.9s;
+  }
+  .play .s4 {
+    animation-delay: 4.5s;
+  }
+  .play .s5 {
+    animation-delay: 5.9s;
+  }
+  .play .ack {
+    stroke-dasharray: 370;
+    stroke-dashoffset: 370;
+    animation: pd-draw 0.8s 2.9s ease-out forwards;
+  }
+  @keyframes pd-in {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pd-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduced && "IntersectionObserver" in window) {
+    for (const fig of document.querySelectorAll<HTMLElement>("[data-promise-fig]")) {
+      const replay = fig.querySelector<HTMLButtonElement>(".replay");
+      const play = () => {
+        fig.classList.remove("play");
+        void fig.offsetWidth; // restart CSS animations
+        fig.classList.add("play");
+      };
+      fig.classList.add("armed");
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            play();
+          }
+        },
+        { threshold: 0.4 },
+      );
+      io.observe(fig);
+      if (replay) {
+        replay.hidden = false;
+        replay.addEventListener("click", play);
+      }
+    }
+  }
+</script>
